@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Registro de Mascotas — Veterinaria</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="paw">🐾</div>
+    <div class="header-badge">🐶 Clínica Veterinaria</div>
+    <h1>Registro de <span>Mascotas</span></h1>
+    <p>Gestiona el registro y las atenciones de las mascotas de tus pacientes</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tab-registro" onclick="cambiarTab('registro')">📝 Registrar</button>
+    <button class="tab-btn" id="tab-listado" onclick="cambiarTab('listado')">📋 Mascotas Registradas</button>
+  </div>
+
+  <div class="card">
+    <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+    <div class="card-body">
+
+      <!-- ══════════ VISTA: REGISTRO ══════════ -->
+      <div class="view active" id="view-registro">
+
+        <div class="section-title"><div class="section-icon">🐾</div> Datos de la Mascota</div>
+        <div class="grid-2">
+
+          <div class="field">
+            <label>Nombre de la Mascota <span class="req">*</span></label>
+            <input type="text" id="nombre_mascota" placeholder="Ej: Firulais" oninput="updateProgress()">
+            <span class="error-msg" id="err-nombre_mascota"></span>
+          </div>
+
+          <div class="field">
+            <label>Edad (años)</label>
+            <input type="number" id="edad" placeholder="Ej: 3" min="0" step="0.5">
+            <span class="error-msg"></span>
+          </div>
+
+          <div class="field">
+            <label>Peso (kg)</label>
+            <input type="number" id="peso" placeholder="Ej: 8.5" min="0" step="0.1">
+            <span class="error-msg"></span>
+          </div>
+
+          <div class="field">
+            <label>Especie <span class="req">*</span></label>
+            <select id="especie_id" onchange="updateProgress()">
+              <option value="">— Cargando... —</option>
+            </select>
+            <span class="error-msg" id="err-especie"></span>
+          </div>
+
+          <div class="field">
+            <label>Raza</label>
+            <select id="raza_id">
+              <option value="">— Cargando... —</option>
+            </select>
+            <span class="error-msg"></span>
+          </div>
+
+        </div>
+
+        <div class="section-title"><div class="section-icon">👤</div> Datos del Dueño</div>
+        <div class="grid-2">
+
+          <div class="field">
+            <label>Nombre del Dueño <span class="req">*</span></label>
+            <input type="text" id="nombre_dueno" placeholder="Ej: Carlos" oninput="updateProgress()">
+            <span class="error-msg" id="err-nombre_dueno"></span>
+          </div>
+
+          <div class="field">
+            <label>Apellido del Dueño <span class="req">*</span></label>
+            <input type="text" id="apellido_dueno" placeholder="Ej: Mendoza" oninput="updateProgress()">
+            <span class="error-msg" id="err-apellido_dueno"></span>
+          </div>
+
+          <div class="field">
+            <label>DNI del Dueño <span class="req">*</span></label>
+            <input type="text" id="dni_dueno" placeholder="8 dígitos" maxlength="8"
+                   oninput="this.value=this.value.replace(/\D/g,''); updateProgress()">
+            <span class="error-msg" id="err-dni_dueno"></span>
+          </div>
+
+          <div class="field">
+            <label>Celular <span class="req">*</span></label>
+            <div class="input-wrap prefix-wrap">
+              <span class="prefix-tag">🇵🇪 +51</span>
+              <input type="tel" id="celular" placeholder="987 654 321" maxlength="9"
+                     oninput="this.value=this.value.replace(/\D/g,''); validarCelularLive(); updateProgress()">
+              <span class="char-count" id="celular-count">0/9</span>
+            </div>
+            <span class="error-msg" id="err-celular"></span>
+          </div>
+
+          <div class="field full">
+            <label>Correo Electrónico <span class="req">*</span></label>
+            <input type="email" id="correo" placeholder="ejemplo@correo.com"
+                   oninput="validarCorreoLive(); updateProgress()">
+            <span class="error-msg" id="err-correo"></span>
+          </div>
+
+        </div>
+
+        <div class="section-title"><div class="section-icon">🩺</div> Atención Médica</div>
+        <div class="grid-2">
+
+          <div class="field">
+            <label>Tipo de Atención <span class="req">*</span></label>
+            <select id="tipo_atencion_id" onchange="updateProgress()">
+              <option value="">— Cargando... —</option>
+            </select>
+            <span class="error-msg" id="err-atencion"></span>
+          </div>
+
+          <div class="field">
+            <label>Condición Médica <span class="req">*</span></label>
+            <select id="condicion_medica_id" onchange="updateProgress()">
+              <option value="">— Cargando... —</option>
+            </select>
+            <span class="error-msg" id="err-condicion"></span>
+          </div>
+
+          <div class="field full">
+            <label>Observaciones Adicionales</label>
+            <textarea id="observaciones" placeholder="Detalles adicionales sobre la mascota o la atención..."></textarea>
+            <span class="error-msg"></span>
+          </div>
+
+        </div>
+
+        <button class="btn-registrar" id="btn-registrar" onclick="registrarMascota()">
+          ✅ Registrar Mascota
+        </button>
+
+        <div id="mensaje"></div>
+      </div>
+
+      <!-- ══════════ VISTA: LISTADO ══════════ -->
+      <div class="view" id="view-listado">
+
+        <div class="listado-header">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="badge-count" id="contador">0 mascotas</span>
+            <button class="refresh-btn" id="btn-refresh" onclick="cargarListado()">
+              <span class="spin-icon">🔄</span> Actualizar
+            </button>
+          </div>
+
+          <div class="filtro-box">
+            <label>Filtrar por especie:</label>
+            <select id="filtro_especie" onchange="cargarListado()">
+              <option value="">Todas</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="tabla-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Mascota</th>
+                <th>Edad</th>
+                <th>Peso</th>
+                <th>Dueño</th>
+                <th>DNI Dueño</th>
+                <th>Celular</th>
+                <th>Especie</th>
+                <th>Raza</th>
+                <th>Tipo Atención</th>
+                <th>Condición Médica</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-body">
+              <tr class="skeleton-row"><td colspan="10">&nbsp;</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+
+    </div><!-- /card-body -->
+  </div><!-- /card -->
+</div><!-- /wrap -->
+
+<script src="script.js"></script>
+</body>
+</html>
